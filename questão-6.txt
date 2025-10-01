@@ -1,0 +1,42 @@
+#include <stdio.h>
+
+typedef struct {
+    int id;
+    int computation;
+    int period;
+    int relative_deadline;
+    int next_release;
+    int remaining_time;
+    int absolute_deadline;
+} Task;
+
+void edf_scheduler(Task tasks[], int n, int hyperperiod) {
+    for (int t = 0; t < hyperperiod; t++) {
+        // Atualiza tarefas liberadas
+        for (int i = 0; i < n; i++) {
+            if (t == tasks[i].next_release) {
+                tasks[i].remaining_time = tasks[i].computation;
+                tasks[i].absolute_deadline = t + tasks[i].relative_deadline;
+                tasks[i].next_release += tasks[i].period;
+            }
+        }
+
+        // Escolhe tarefa com menor deadline absoluto
+        int selected = -1;
+        int min_deadline = 999999;
+        for (int i = 0; i < n; i++) {
+            if (tasks[i].remaining_time > 0 && tasks[i].absolute_deadline < min_deadline) {
+                selected = i;
+                min_deadline = tasks[i].absolute_deadline;
+            }
+        }
+
+        // Executa tarefa
+        if (selected != -1) {
+            tasks[selected].remaining_time--;
+            printf("Tempo %d: Executando Tarefa %d\n", t, tasks[selected].id);
+        } else {
+            printf("Tempo %d: Ocioso\n", t);
+        }
+    }
+}
